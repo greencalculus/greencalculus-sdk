@@ -198,6 +198,11 @@ export class GreenCalculus {
   euEts(body: Body): Promise<Json> {
     return this.calculate("eu-ets", body);
   }
+
+  /** FuelEU Maritime GHG intensity, compliance balance and penalty for one ship (or a pool via `ships`) and one year, 2025-2050. */
+  fuelEu(body: Body): Promise<Json> {
+    return this.calculate("fueleu", body);
+  }
   /** Run many calculations in one request; each item names a `methodology`. */
   batch(items: Body[]): Promise<Json> {
     return this.calculate("batch", { items });

@@ -1,7 +1,7 @@
 # Postman collection
 
 `greencalculus.postman_collection.json` — the whole API as a Postman v2.1
-collection: **31 requests across 5 folders, 11 of which need no API key.**
+collection: **32 requests across 5 folders, 11 of which need no API key.**
 
 Import it and the eleven keyless requests run immediately. That is the point of
 the collection: the corpus is open to read, so browsing factors, the change
