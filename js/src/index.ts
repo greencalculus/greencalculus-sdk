@@ -194,6 +194,10 @@ export class GreenCalculus {
   cii(body: Body): Promise<Json> {
     return this.calculate("cii", body);
   }
+  /** EU ETS allowances for one ship and one reporting year, 2024-2030 (MRV Regulation Annex II Part C). */
+  euEts(body: Body): Promise<Json> {
+    return this.calculate("eu-ets", body);
+  }
   /** Run many calculations in one request; each item names a `methodology`. */
   batch(items: Body[]): Promise<Json> {
     return this.calculate("batch", { items });

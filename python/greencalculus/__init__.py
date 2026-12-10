@@ -187,7 +187,7 @@ class GreenCalculus:
     # ── calculations ─────────────────────────────────────────────────────
     def calculate(self, methodology: str, **body: Any) -> Dict[str, Any]:
         """Run a calculation. ``methodology`` is one of: ghg-activity, pcaf,
-        embodied, electricity, freight, spend-based, business-travel, cii, batch."""
+        embodied, electricity, freight, spend-based, business-travel, cii, eu-ets, batch."""
         self._require_key("Calculations")
         return self._request("POST", "/v1/calculate/" + methodology, body=body)
 
@@ -223,6 +223,11 @@ class GreenCalculus:
         """IMO Carbon Intensity Indicator and A-E rating, 2023-2030 (MARPOL Annex VI reg. 28).
         ship_type, capacity (DWT or GT), distance_nm, year, fuel=[{"fuel": "hfo", "tonnes": ...}]."""
         return self.calculate("cii", **body)
+
+    def eu_ets(self, **body: Any) -> Dict[str, Any]:
+        """EU ETS allowances for one ship and one reporting year, 2024-2030 (MRV Regulation Annex II Part C).
+        year, fuel=[{"fuel": "hfo", "tonnes": ..., "voyage": "intra_eea"}]; optional ship, eua_price_eur."""
+        return self.calculate("eu-ets", **body)
 
     def batch(self, items: List[Dict[str, Any]]) -> Dict[str, Any]:
         """Run many calculations in one request. Each item names a `methodology`

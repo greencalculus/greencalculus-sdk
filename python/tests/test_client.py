@@ -85,6 +85,7 @@ class RefusesRatherThanGuesses(unittest.TestCase):
                 lambda: gc.pcaf(holdings=[]),
                 lambda: gc.embodied(materials=[]),
                 lambda: gc.cii(ship_type="bulk"),
+                lambda: gc.eu_ets(year=2026),
                 lambda: gc.batch([]),
             ):
                 with self.assertRaises(GreenCalculusError):

@@ -479,6 +479,39 @@
           "response": []
         },
         {
+          "name": "EU ETS for shipping — the allowances a ship's company surrenders for a year",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/calculate/eu-ets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "calculate",
+                "eu-ets"
+              ]
+            },
+            "description": "The EU ETS surrender for one ship and one reporting year (2024-2030), in the order of the MRV Regulation's Annex II Part C: gases in scope (CO2; CH4 and N2O from 2026), zero-rating of sustainable fuel CO2, 50% on voyages to or from a non-EEA port, route derogations, 5% ice-class deduction, then the 40/70/100% phase-in. This example is Example 2 of the Commission's Guidance Document No. 1: 2,017.43 t CO2e. LNG lines need an engine. Every rule comes back under `parameters` with its legal citation. Not pinnable with as_of.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"year\": 2026,\n  \"fuel\": [\n    {\n      \"fuel\": \"hfo\",\n      \"tonnes\": 100,\n      \"voyage\": \"intra_eea\"\n    },\n    {\n      \"fuel\": \"hvo\",\n      \"tonnes\": 200,\n      \"voyage\": \"intra_eea\"\n    },\n    {\n      \"fuel\": \"lng\",\n      \"tonnes\": 300,\n      \"voyage\": \"intra_eea\",\n      \"engine\": \"lng_otto_medium_speed\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Batch — up to 100 mixed-methodology calculations in one call",
           "request": {
             "method": "POST",
