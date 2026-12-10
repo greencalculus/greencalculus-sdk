@@ -532,10 +532,10 @@
                 "fueleu"
               ]
             },
-            "description": "FuelEU Maritime (Regulation (EU) 2023/1805) for one ship and one reporting year (2025-2050): energy in scope (100% in and between EU ports, 50% to or from a non-EU port), well-to-wake GHG intensity on the Annex II default factors, the year's limit, the compliance balance and the penalty, with banking, borrowing and the repeat-deficit step. This example is Example 3 of the Commission's FuelEU guidance (June 2026): MGO plus HVO with E 32.9, the HVO allocated first, a surplus of about 4,705 t CO2e. Biofuels need e_value, RFNBOs wtt_gco2e_per_mj; send `ships` instead of `fuel` to test a pool. Every rule comes back under `parameters` with its legal citation. Not pinnable with as_of.",
+            "description": "FuelEU Maritime (Regulation (EU) 2023/1805) for one ship and one reporting year (2025-2050): energy in scope (100% in and between EU ports, 50% to or from a non-EU port), well-to-wake GHG intensity on the Annex II default factors, the year's limit, the compliance balance and the penalty, with banking, borrowing and the repeat-deficit step. This example is Example 1 of the Commission's FuelEU guidance (June 2026): 12,000 t of heavy fuel oil and 1,400 t of marine diesel between EU ports in 2025, intensity 91.63722 g CO2e/MJ against a limit of 89.3368, a deficit of about 1,255.5 t CO2e. Biofuels need e_value, RFNBOs wtt_gco2e_per_mj; send `ships` instead of `fuel` to test a pool. Every rule comes back under `parameters` with its legal citation. Not pinnable with as_of.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"year\": 2025,\n  \"fuel\": [\n    {\n      \"fuel\": \"mdo_mgo\",\n      \"tonnes\": 2000,\n      \"voyage\": \"intra_eu\"\n    },\n    {\n      \"fuel\": \"mdo_mgo\",\n      \"tonnes\": 3000,\n      \"voyage\": \"eu_to_non_eu\"\n    },\n    {\n      \"fuel\": \"hvo\",\n      \"tonnes\": 2000,\n      \"voyage\": \"eu_to_non_eu\",\n      \"e_value\": 32.9\n    }\n  ]\n}",
+              "raw": "{\n  \"year\": 2025,\n  \"fuel\": [\n    {\n      \"fuel\": \"hfo\",\n      \"tonnes\": 12000,\n      \"voyage\": \"intra_eu\"\n    },\n    {\n      \"fuel\": \"mdo_mgo\",\n      \"tonnes\": 1400,\n      \"voyage\": \"intra_eu\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
