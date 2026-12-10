@@ -187,7 +187,7 @@ class GreenCalculus:
     # ── calculations ─────────────────────────────────────────────────────
     def calculate(self, methodology: str, **body: Any) -> Dict[str, Any]:
         """Run a calculation. ``methodology`` is one of: ghg-activity, pcaf,
-        embodied, electricity, freight, spend-based, business-travel, cii, eu-ets, batch."""
+        embodied, electricity, freight, spend-based, business-travel, cii, eu-ets, fueleu, batch."""
         self._require_key("Calculations")
         return self._request("POST", "/v1/calculate/" + methodology, body=body)
 
@@ -228,6 +228,12 @@ class GreenCalculus:
         """EU ETS allowances for one ship and one reporting year, 2024-2030 (MRV Regulation Annex II Part C).
         year, fuel=[{"fuel": "hfo", "tonnes": ..., "voyage": "intra_eea"}]; optional ship, eua_price_eur."""
         return self.calculate("eu-ets", **body)
+
+    def fueleu(self, **body: Any) -> Dict[str, Any]:
+        """FuelEU Maritime intensity, compliance balance and penalty for one ship and one year, 2025-2050.
+        year, fuel=[{"fuel": "hfo", "tonnes": ..., "voyage": "intra_eu"}]; optional allocation, ship,
+        shore_power_mwh, wind, rfnbo_reward, flexibility, ops_noncompliance; or ships=[...] for a pool."""
+        return self.calculate("fueleu", **body)
 
     def batch(self, items: List[Dict[str, Any]]) -> Dict[str, Any]:
         """Run many calculations in one request. Each item names a `methodology`

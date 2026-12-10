@@ -88,7 +88,7 @@ gc.freight(mass={"value": 1, "unit": "tonne"},
 ```
 
 Also available: `electricity`, `spend_based`, `business_travel`, `cii` (IMO ship
-CII rating), `eu_ets` (EU ETS allowances for a ship), and
+CII rating), `eu_ets` (EU ETS allowances for a ship), `fueleu` (FuelEU Maritime balance and penalty), and
 `batch(items=[...])`. Any methodology works via `gc.calculate("<methodology>", **body)`.
 Plain language to the right factor: `gc.resolve("UK grid electricity")`.
 
