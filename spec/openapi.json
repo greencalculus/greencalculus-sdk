@@ -152,7 +152,7 @@
       },
       "Calculation": {
         "additionalProperties": true,
-        "description": "The SINGLE-FACTOR engines — ghg-activity, freight, spend-based and business-travel. The full working, never just a total. The block echoing your input is named per engine (activity | transport | spend | trip); everything else below is shared. The other five engines answer a different question and have their own schemas: ElectricityCalculation, PcafCalculation, EmbodiedCalculation, CiiCalculation, BatchCalculation.",
+        "description": "The SINGLE-FACTOR engines — ghg-activity, freight, spend-based and business-travel. The full working, never just a total. The block echoing your input is named per engine (activity | transport | spend | trip); everything else below is shared. The other seven engines answer a different question and have their own schemas: ElectricityCalculation, PcafCalculation, EmbodiedCalculation, CiiCalculation, EuEtsCalculation, FuelEuCalculation, BatchCalculation.",
         "properties": {
           "activity": {
             "additionalProperties": true,
@@ -1006,6 +1006,122 @@
         ],
         "type": "object"
       },
+      "EuEtsCalculation": {
+        "additionalProperties": true,
+        "description": "EU ETS surrender for one ship and one reporting year, in the order of MRV Regulation (EU) 2015/757 Annex II Part C points 1.1-1.7. Every rule used is listed under `parameters` with its MasterBrain key and legal citation.",
+        "properties": {
+          "allowances": {
+            "additionalProperties": true,
+            "description": "{ exact, whole, unit, basis, if_covered }. One allowance = 1 t CO2e. `whole` is the next whole allowance for this ship alone; companies surrender for all their ships together.",
+            "type": "object"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/Attribution"
+          },
+          "cost": {
+            "additionalProperties": true,
+            "description": "Only when eua_price_eur is given: { eur, eua_price_eur, basis }.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "covered": {
+            "description": "false below 5,000 GT, and for offshore ships before 2027; allowances.exact is then 0 and allowances.if_covered holds the figure.",
+            "type": "boolean"
+          },
+          "covered_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ets_emissions": {
+            "additionalProperties": true,
+            "description": "Per gas in t CO2e after points 1.1-1.5, and before_/after_ice_class_tco2e.",
+            "type": "object"
+          },
+          "gases_in_scope": {
+            "example": [
+              "CO2",
+              "CH4",
+              "N2O"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "lines": {
+            "description": "Each fuel line: slipped fuel, MRV tonnes per gas, zero-rated share, voyage share, derogation, EU ETS t CO2e per gas.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/CalcMeta"
+          },
+          "methodology": {
+            "example": "eu-ets-maritime",
+            "type": "string"
+          },
+          "mrv_emissions": {
+            "additionalProperties": true,
+            "description": "co2_t, ch4_t, n2o_t and total_tco2e for all fuel given, before any EU ETS rule.",
+            "type": "object"
+          },
+          "parameters": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "description": "Each rule used: { key, name, value, unit, citation }.",
+            "type": "object"
+          },
+          "phase_in_share": {
+            "example": 1,
+            "type": "number"
+          },
+          "proof_urls": {
+            "$ref": "#/components/schemas/ProofUrls"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          },
+          "ship": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "standard": {
+            "type": "string"
+          },
+          "steps": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "What points 1.1 to 1.7 did, in words and numbers.",
+            "type": "object"
+          },
+          "surrender_deadline": {
+            "example": "2027-09-30",
+            "format": "date",
+            "type": "string"
+          },
+          "year": {
+            "example": 2026,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "FactorCitation": {
         "additionalProperties": true,
         "description": "The canonical citation for one factor row, built by the API (src/citation.ts) and printed VERBATIM by every official client (Sheets add-in, JS and Python SDKs, MCP). Format: \"<factor name>. <source name> — <publisher>, cell <cell_ref>, retrieved <date>. via GreenCalculus data version <version>, factor <key>. <proof URL>\". On GET /v1/factors/{key} the version is the one actually SERVED, so a ?as_of= lookup cites the pin. Present on rows from 2026-09-09. The format is a published specification, free for anyone to implement against their own data: https://greencalculus.com/developers/citation/",
@@ -1468,6 +1584,115 @@
           },
           "source": {
             "$ref": "#/components/schemas/SourceRef"
+          }
+        },
+        "type": "object"
+      },
+      "FuelEuCalculation": {
+        "additionalProperties": true,
+        "description": "FuelEU Maritime result for one ship (or, with `ships`, a pool) and one reporting year, under Regulation (EU) 2023/1805 Annexes I, II and IV. Every rule used is listed under `parameters` with its MasterBrain key and legal citation.",
+        "properties": {
+          "allocation": {
+            "enum": [
+              "prioritised",
+              "by_voyage"
+            ],
+            "type": "string"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/Attribution"
+          },
+          "compliance_balance": {
+            "additionalProperties": true,
+            "description": "{ gco2e, tco2e, surplus, adjusted: { gco2e, tco2e } after banking and borrowing, basis }.",
+            "type": "object"
+          },
+          "covered": {
+            "description": "false at or below 5,000 GT and for offshore ships; penalties are then 0 and penalty.if_covered_eur holds the figure.",
+            "type": "boolean"
+          },
+          "deadlines": {
+            "additionalProperties": {
+              "format": "date",
+              "type": "string"
+            },
+            "example": {
+              "flexibility_recorded": "2027-04-30",
+              "penalty": "2027-06-30",
+              "report": "2027-01-31"
+            },
+            "type": "object"
+          },
+          "energy_in_scope_mj": {
+            "type": "number"
+          },
+          "flexibility": {
+            "additionalProperties": true,
+            "description": "{ banked_in_gco2e, repaid_gco2e, can_bank_gco2e, borrow_cap_gco2e, can_borrow_gco2e, basis }.",
+            "type": "object"
+          },
+          "ghg_intensity": {
+            "additionalProperties": true,
+            "description": "{ wtt_, ttw_, before_wind_, actual_, limit_, other_allocation_gco2e_per_mj, wind_reward_factor, basis }.",
+            "type": "object"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "lines": {
+            "description": "Each fuel line: WtT, TtW and WtW per MJ, RFNBO reward, energy, and energy allocated to scope.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/CalcMeta"
+          },
+          "methodology": {
+            "example": "fueleu-maritime",
+            "type": "string"
+          },
+          "parameters": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "description": "Each rule used: { key, name, value, unit, citation }.",
+            "type": "object"
+          },
+          "penalty": {
+            "additionalProperties": true,
+            "description": "{ ghg_intensity_eur, before_repeat_eur, consecutive_years, repeat_multiplier, shore_power_eur, total_eur, if_covered_eur, basis }. Whole euros.",
+            "type": "object"
+          },
+          "pool": {
+            "additionalProperties": true,
+            "description": "Only with `ships`: { ships, ships_covered, total_balance, valid, penalties_without_pool_eur, penalties_with_pool_eur, basis }; each ship's own result is under `ships`.",
+            "type": "object"
+          },
+          "proof_urls": {
+            "$ref": "#/components/schemas/ProofUrls"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          },
+          "standard": {
+            "type": "string"
+          },
+          "steps": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "year": {
+            "example": 2026,
+            "type": "integer"
           }
         },
         "type": "object"
@@ -3391,6 +3616,228 @@
         ]
       }
     },
+    "/v1/calculate/eu-ets": {
+      "post": {
+        "description": "Directive 2003/87/EC Articles 3ga-3gb and 12 (as amended by Directive (EU) 2023/959) with the MRV Regulation (EU) 2015/757 Annex I Part A default factors, applied in the order of its Annex II Part C: gases in scope (CO2; CH4 and N2O from 2026), zero-rating of sustainable fuel CO2, 50% for voyages to or from a non-EEA port, route derogations, 5% ice-class deduction, phase-in 40/70/100%. Reproduces both worked examples in the Commission's Guidance Document No. 1 (651.02 and 2,017.43 t CO2e). Default emission factors only; CCS is not modelled. Unknown fields are a 400. Version pinning is NOT available on this engine (?as_of= is a 400).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "fuel": [
+                  {
+                    "fuel": "hfo",
+                    "tonnes": 100,
+                    "voyage": "intra_eea"
+                  },
+                  {
+                    "fuel": "hvo",
+                    "tonnes": 200,
+                    "voyage": "intra_eea"
+                  },
+                  {
+                    "engine": "lng_otto_medium_speed",
+                    "fuel": "lng",
+                    "tonnes": 300,
+                    "voyage": "intra_eea"
+                  }
+                ],
+                "year": 2026
+              },
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "eua_price_eur": {
+                    "description": "Your price per allowance; no market price is supplied.",
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  "fuel": {
+                    "description": "One line per fuel and voyage type; give each total once.",
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "derogation": {
+                          "description": "Articles 12(3-b), (3-d), (3-c), until 2030; not for voyages to or from a non-EEA port.",
+                          "enum": [
+                            "outermost_region",
+                            "island",
+                            "public_service"
+                          ],
+                          "type": "string"
+                        },
+                        "engine": {
+                          "description": "Required for lng, bio_lng and e_lng: sets the methane slip (3.1, 1.7, 0.2, 2.6 % of the fuel).",
+                          "enum": [
+                            "lng_otto_medium_speed",
+                            "lng_otto_slow_speed",
+                            "lng_diesel_slow_speed",
+                            "lbsi"
+                          ],
+                          "type": "string"
+                        },
+                        "fuel": {
+                          "enum": [
+                            "hfo",
+                            "lfo",
+                            "mdo_mgo",
+                            "lng",
+                            "lpg_butane",
+                            "lpg_propane",
+                            "methanol",
+                            "ethanol",
+                            "biodiesel",
+                            "hvo",
+                            "bio_lng",
+                            "bio_methanol",
+                            "bio_other",
+                            "e_diesel",
+                            "e_methanol",
+                            "e_lng"
+                          ],
+                          "type": "string"
+                        },
+                        "sustainable_tonnes": {
+                          "description": "Biofuels and e-fuels only: tonnes with a proof of sustainability under the RED, whose CO2 is zero-rated.",
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "tonnes": {
+                          "exclusiveMinimum": 0,
+                          "type": "number"
+                        },
+                        "voyage": {
+                          "description": "Between two EEA ports of call; EEA to a non-EEA port; non-EEA to an EEA port; within an EEA port.",
+                          "enum": [
+                            "intra_eea",
+                            "eea_to_third",
+                            "third_to_eea",
+                            "in_eea_port"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "fuel",
+                        "tonnes",
+                        "voyage"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "ship": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "category": {
+                        "default": "cargo_passenger",
+                        "enum": [
+                          "cargo_passenger",
+                          "offshore"
+                        ],
+                        "type": "string"
+                      },
+                      "gross_tonnage": {
+                        "type": "number"
+                      },
+                      "ice_class": {
+                        "default": false,
+                        "description": "Ice class IA, IA Super or equivalent, taking the 5% deduction (Article 12(3-e)).",
+                        "type": "boolean"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "year": {
+                    "maximum": 2030,
+                    "minimum": 2024,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "year",
+                  "fuel"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EuEtsCalculation"
+                }
+              }
+            },
+            "description": "Allowances, emissions per gas, each step and every rule cited"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "A missing, unknown or malformed field; the message names it. Also ?as_of=."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing/invalid key"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "More than 100 fuel lines"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "A year outside 2024-2030, a fossil fuel marked sustainable, or a derogation on a voyage to or from a non-EEA port"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The EU ETS rules are unavailable, or shared calculation capacity is full"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "EU ETS for shipping — the allowances a ship's company surrenders for a year",
+        "tags": [
+          "Calculate"
+        ]
+      }
+    },
     "/v1/calculate/freight": {
       "post": {
         "description": "Send `mass` for a factor denominated per tonne-km, `teu` for one denominated per TEU-km (the sea-container family — a TEU is a twenty-foot container slot, not a mass). Sending the wrong one is refused with 422 `gc_freight_basis_mismatch` rather than silently multiplied.",
@@ -3519,6 +3966,299 @@
           }
         ],
         "summary": "Freight (GLEC) — the factor's denominator picks the method: mass × distance (tonne-km) or TEU × distance (TEU-km)",
+        "tags": [
+          "Calculate"
+        ]
+      }
+    },
+    "/v1/calculate/fueleu": {
+      "post": {
+        "description": "Regulation (EU) 2023/1805: Article 2 energy in scope (100% / 50%), Annex I intensity with Annex II default factors (GWP CH4 25, N2O 298; LNG slip by engine), Article 4 limits, Annex IV compliance balance and penalty, Article 5 RFNBO reward, Articles 20-21 banking, borrowing and pooling, Article 23 repeat-deficit and shore-power penalties. By default the lowest-intensity fuel fills the energy in scope first (Commission guidance, June 2026, section 4.4). Reproduces the guidance's worked figures. Send `fuel` for one ship, or `ships` (two or more) to test a pool. Unknown fields are a 400. Version pinning is NOT available on this engine (?as_of= is a 400).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "fuel": [
+                  {
+                    "fuel": "hfo",
+                    "tonnes": 12000,
+                    "voyage": "intra_eu"
+                  },
+                  {
+                    "fuel": "mdo_mgo",
+                    "tonnes": 1400,
+                    "voyage": "intra_eu"
+                  }
+                ],
+                "year": 2025
+              },
+              "schema": {
+                "additionalProperties": false,
+                "description": "Give `fuel` (one ship) or `ships` (a pool), not both.",
+                "properties": {
+                  "allocation": {
+                    "default": "prioritised",
+                    "enum": [
+                      "prioritised",
+                      "by_voyage"
+                    ],
+                    "type": "string"
+                  },
+                  "flexibility": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "banked_surplus_gco2e": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "borrowed_last_year_gco2e": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "consecutive_deficit_years_before": {
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "fuel": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "e_value": {
+                          "description": "Biofuels: E in g CO2e/MJ from the proof of sustainability.",
+                          "maximum": 94,
+                          "minimum": 0,
+                          "type": "number"
+                        },
+                        "engine": {
+                          "description": "LNG fuels: the engine (methane slip 3.1 / 1.7 / 0.2 / 2.6 %). h2, nh3, bio_h2, e_h2, e_nh3: fuel_cell or ice.",
+                          "enum": [
+                            "lng_otto_medium_speed",
+                            "lng_otto_slow_speed",
+                            "lng_diesel_slow_speed",
+                            "lbsi",
+                            "fuel_cell",
+                            "ice"
+                          ],
+                          "type": "string"
+                        },
+                        "fuel": {
+                          "enum": [
+                            "hfo",
+                            "lfo",
+                            "mdo_mgo",
+                            "lng",
+                            "lpg_butane",
+                            "lpg_propane",
+                            "h2",
+                            "nh3",
+                            "methanol",
+                            "ethanol",
+                            "biodiesel",
+                            "hvo",
+                            "bio_lng",
+                            "bio_methanol",
+                            "bio_other",
+                            "bio_h2",
+                            "e_diesel",
+                            "e_methanol",
+                            "e_lng",
+                            "e_h2",
+                            "e_nh3"
+                          ],
+                          "type": "string"
+                        },
+                        "lcv_mj_per_g": {
+                          "description": "Biofuels and RFNBOs: a documented LCV in MJ/g; required for bio_other.",
+                          "exclusiveMinimum": 0,
+                          "type": "number"
+                        },
+                        "tonnes": {
+                          "exclusiveMinimum": 0,
+                          "type": "number"
+                        },
+                        "voyage": {
+                          "description": "Norway and Iceland count as non-EU for FuelEU until it enters the EEA Agreement. exempt: a route a Member State exempted, until 2029.",
+                          "enum": [
+                            "intra_eu",
+                            "in_eu_port",
+                            "eu_to_non_eu",
+                            "non_eu_to_eu",
+                            "outermost_region",
+                            "exempt"
+                          ],
+                          "type": "string"
+                        },
+                        "wtt_gco2e_per_mj": {
+                          "description": "RFNBOs: the certified well-to-tank factor (negative when the CO2 was captured from the air).",
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "fuel",
+                        "tonnes",
+                        "voyage"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "ops_noncompliance": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "berth_power_kw": {
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      },
+                      "hours": {
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "berth_power_kw",
+                      "hours"
+                    ],
+                    "type": "object"
+                  },
+                  "rfnbo_reward": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "ship": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "category": {
+                        "enum": [
+                          "cargo_passenger",
+                          "offshore"
+                        ],
+                        "type": "string"
+                      },
+                      "gross_tonnage": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "ships": {
+                    "items": {
+                      "description": "One ship: name plus the per-ship fields above (fuel required).",
+                      "type": "object"
+                    },
+                    "maxItems": 50,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "shore_power_mwh": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "wind": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "p_prop_kw": {
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      },
+                      "p_wind_kw": {
+                        "minimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "p_wind_kw",
+                      "p_prop_kw"
+                    ],
+                    "type": "object"
+                  },
+                  "year": {
+                    "maximum": 2050,
+                    "minimum": 2025,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "year"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FuelEuCalculation"
+                }
+              }
+            },
+            "description": "Intensity, compliance balance, penalty, flexibility, deadlines and every rule cited"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "A missing, unknown or malformed field; the message names it. Also ?as_of=."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing/invalid key"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "More than 100 fuel lines or 50 ships"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "A year outside 2025-2050, an exempt route after 2029, a shore-power penalty before 2030, or E or an LCV on a fossil fuel"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The FuelEU rules are unavailable, or shared calculation capacity is full"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "FuelEU Maritime — a ship's GHG intensity, compliance balance and penalty for a year",
         "tags": [
           "Calculate"
         ]
